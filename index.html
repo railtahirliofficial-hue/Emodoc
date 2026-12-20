@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EmoDoc – Klinikada gözləmək daha rahat olsun</title>
+<meta name="claude:search" content="EmoDoc startapının çoxbölməli 3D təqdimat saytı. Scroll edərək EmoDoc nədir, problem, həll, bu günə qədər görülən işlər və qurucu Rail Tahirli bölmələrinə keçilir. Hər bölmədə EmoDoc işarəsi (gülən və ya kədərli tibbi xaç) 3D şəkildə fırlanır, toxunanda yazılar ortaya çıxır. Enerji içkisi brend saytlarına bənzər 3D karusel var.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--a:#38bdf8;--ink:#07111a;--sea:#0d2230;--fg:#eef3f1;--mut:#97aab8;--line:#1d3445;--c2:#102230;--card:rgba(8,18,28,.66);
+--hf:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--bf:"Instrument Sans",system-ui,sans-serif;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--bf);line-height:1.6}
+#bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--a) 34%,var(--ink)) 0%,var(--sea) 46%,var(--ink) 84%);transition:opacity .5s}
+.ghost{position:absolute;top:50%;left:50%;transform:translate(-50%,-56%);font-family:var(--hf);font-weight:800;font-size:clamp(6rem,27vw,23rem);letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--a) 60%,transparent);opacity:.4;white-space:nowrap;transition:opacity .5s}
+body:not(.h0) .ghost{opacity:0}
+#stage{position:fixed;inset:0;z-index:0;touch-action:pan-y;transition:opacity .5s}
+#stage canvas{display:block;width:100%;height:100%}
+body.off #stage,body.off #bg{opacity:0}
+#prog{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--a);transform-origin:0 50%;transform:scaleX(0);z-index:6}
+.bar{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top,0px)) clamp(18px,4vw,48px) 14px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.logo{font-family:var(--hf);font-weight:800;font-size:1.5rem;letter-spacing:-.02em}
+.logo i{font-style:normal;color:var(--a)}
+.bar a{color:var(--fg);text-decoration:none;font-size:.95rem;opacity:.85}
+.bar a:hover,.bar a:focus-visible{opacity:1;text-decoration:underline}
+.sd{position:fixed;right:14px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:12px}
+.sd button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.3);cursor:pointer}
+.sd button[aria-current="true"]{background:var(--a);transform:scale(1.4)}
+.sd button:focus-visible,.ctl button:focus-visible,.dots button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sec{position:relative;z-index:1;min-height:100svh;display:flex;align-items:center;padding:90px clamp(18px,6vw,80px) 40px;pointer-events:none}
+.card{pointer-events:auto;width:min(500px,46%);margin-left:auto;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:26px}
+.card h2{font-family:var(--hf);font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.05;letter-spacing:-.02em;margin:0 0 .4em}
+.lead{color:#cfdbe3;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.92rem;color:var(--fg);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer}
+.chip:hover,.chip[aria-pressed="true"]{background:var(--a);color:var(--ink);border-color:var(--a)}
+.info{margin-top:14px;min-height:5.4em;border-left:3px solid var(--a);padding:2px 0 2px 14px;color:#e6f0f5}
+.info b{display:block;font-family:var(--hf);font-size:1.1rem}
+.info p{margin:.2em 0 0}
+.btn{display:inline-block;margin:14px 8px 0 0;padding:11px 18px;border-radius:99px;background:var(--a);color:var(--ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.btn.o{background:transparent;color:var(--fg);border:1px solid var(--a)}
+.pop{opacity:0}
+.in .pop{animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
+.in .pop:nth-child(2){animation-delay:.12s}.in .pop:nth-child(n+3){animation-delay:.24s}
+.info.go{animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.hero{padding:0;display:block;height:100svh}
+.title{position:absolute;top:calc(70px + 1%);left:0;right:0;text-align:center;padding:0 20px}
+.title h1{font-family:var(--hf);font-weight:800;font-size:clamp(1.8rem,4.6vw,3.5rem);line-height:1.04;letter-spacing:-.03em;margin:0}
+.panel{pointer-events:auto;position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(560px,calc(100% - 32px));text-align:center;background:rgba(8,18,28,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:14px 18px 12px}
+.panel .tag{display:inline-block;font-size:.82rem;padding:2px 12px;border-radius:99px;border:1px solid var(--a);color:var(--a)}
+.panel h2{font-family:var(--hf);font-size:1.5rem;margin:.3em 0 .2em}
+.panel p{margin:0 auto;color:#cfdbe3;font-size:.95rem;min-height:3.2em;max-width:52ch}
+.panel.sw .tag,.panel.sw h2,.panel.sw p{animation:pop .45s ease}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:8px}
+.ctl button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.06);color:var(--fg);font-size:1.2rem;cursor:pointer}
+.ctl button:hover{background:var(--a);color:var(--ink);border-color:var(--a)}
+.dots{display:flex;gap:8px}
+.dots button{width:11px;height:11px;border-radius:50%;border:0;padding:0;background:rgba(255,255,255,.3);cursor:pointer}
+.dots button[aria-current="true"]{background:var(--a);transform:scale(1.35)}
+.solid{position:relative;z-index:2;background:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(48px,9vw,96px) clamp(18px,5vw,64px)}
+.solid h3{font-family:var(--hf);font-size:clamp(1.6rem,3.6vw,2.4rem);letter-spacing:-.02em;margin:0 0 .5em;line-height:1.1}
+.solid .ld{color:var(--mut);max-width:60ch;margin:0 0 32px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--c2)}
+.flow div{padding:22px;border-right:1px solid var(--line)}.flow div:last-child{border-right:0}
+.flow b{font-family:var(--hf);font-size:2.2rem;display:block;color:var(--a)}
+.flow h4{margin:.2em 0;font-size:1.1rem}.flow p{margin:0;color:var(--mut);font-size:.95rem}
+.demo{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;margin-top:28px}
+.screen{background:#050d15;border-radius:18px;padding:24px;border:6px solid #16283a}
+.screen h5{margin:0 0 14px;font-family:var(--hf);font-size:1.05rem;color:var(--mut);font-weight:500}
+.now{font-family:var(--hf);font-size:clamp(2.4rem,7vw,4.2rem);font-weight:800;color:#34d399;line-height:1}
+.q{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.q span:last-child{color:var(--mut)}
+.phone{background:var(--c2);border:1px solid var(--line);border-radius:28px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.sms{background:#38bdf8;color:#07111a;border-radius:18px 18px 18px 4px;padding:12px 14px;max-width:92%;font-size:.95rem}
+.sms.b{background:var(--line);color:var(--fg);border-radius:18px 18px 4px 18px;align-self:flex-end}
+.road{list-style:none;margin:0;padding:0;border-left:3px solid var(--line)}
+.road li{padding:0 0 22px 22px;position:relative}
+.road li::before{content:"";position:absolute;left:-9px;top:6px;width:15px;height:15px;border-radius:50%;background:var(--c);border:3px solid var(--ink)}
+.road h4{margin:0;font-size:1.1rem}.road p{margin:.1em 0 0;color:var(--mut)}
+details{border-bottom:1px solid var(--line);padding:14px 0}
+summary{cursor:pointer;font-family:var(--hf);font-size:1.1rem}
+details p{color:var(--mut);margin:.5em 0 0;max-width:62ch}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:.9rem}
+footer a{color:var(--a)}
+@media (max-width:760px){
+.sec{align-items:flex-end;padding:80px 14px 16px}.hero{padding:0}
+.card{width:100%;margin:0;padding:16px 16px 14px;border-radius:20px}.card h2{font-size:1.5rem}
+.lead{font-size:.9rem;margin-bottom:10px}.chip{font-size:.85rem;padding:6px 11px;min-height:36px}
+.info{min-height:4.6em;font-size:.92rem;margin-top:10px}.btn{margin-top:8px;padding:9px 14px;font-size:.9rem}
+.sd{display:none}.panel h2{font-size:1.3rem}.panel p{font-size:.88rem}
+.demo{grid-template-columns:1fr}.flow div{border-right:0;border-bottom:1px solid var(--line)}.flow div:last-child{border-bottom:0}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.in .pop{animation:none;opacity:1}.info.go,.panel.sw *{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg"><div class="ghost" aria-hidden="true">EmoDoc</div></div>
+<div id="stage" aria-hidden="true"></div>
+<div id="prog"></div>
+<header class="bar"><div class="logo">Emo<i>Doc</i></div><a href="#contact">Əlaqə</a></header>
+<nav class="sd" id="sd" aria-label="Bölmələr"></nav>
+<main id="m">
+<section class="sec hero in" data-n="Giriş">
+  <div class="title"><h1 class="pop">Klinikada gözləmək<br>daha rahat olsun</h1></div>
+  <div class="panel" aria-live="polite">
+    <span class="tag" id="tag"></span><h2 id="mn"></h2><p id="md"></p>
+    <div class="ctl"><button id="prev" aria-label="Əvvəlki modul">‹</button><div class="dots" id="dots"></div><button id="next" aria-label="Növbəti modul">›</button></div>
+  </div>
+</section>
+</main>
+
+<div class="solid">
+<div class="wrap" id="nece">
+  <h3>Pasiyent klinikaya daxil olandan həkim otağına qədər</h3>
+  <p class="ld">EmoDoc qeydiyyatı və növbəni rəqəmsal edir. Qərarları isə həmişə tibb işçiləri verir.</p>
+  <div class="flow">
+    <div><b>1</b><h4>Robotla qeydiyyat</h4><p>Robot səsli şəkildə qısa suallar verir: niyə gəlib, harası ağrıyır, hansı həkimə, özünü necə hiss edir.</p></div>
+    <div><b>2</b><h4>Tibb bacısı yoxlayır</h4><p>Qısa xülasəyə baxır, təsdiq edir və pasiyenti növbəyə yazır.</p></div>
+    <div><b>3</b><h4>Növbə ekranı</h4><p>Həkim otağının qarşısındakı ekranda növbə görünür.</p></div>
+    <div><b>4</b><h4>SMS ilə xəbər</h4><p>Pasiyent telefonuna növbə vəziyyəti haqqında mesaj alır.</p></div>
+  </div>
+  <div class="demo">
+    <div class="screen"><h5>Kabinet 4, terapevt (nümunə)</h5><div class="now">Növbə 17</div><p style="color:#97aab8;margin:.4em 0 16px">Zəhmət olmasa, daxil olun</p><div class="q"><span>Növbə 18</span><span>təxminən 10 dəq</span></div><div class="q"><span>Növbə 19</span><span>təxminən 20 dəq</span></div><div class="q"><span>Növbə 20</span><span>təxminən 30 dəq</span></div></div>
+    <div class="phone"><div class="sms">Növbəniz 19-dur. Təxminən 20 dəqiqə sonra çağırılacaqsınız.</div><div class="sms">Gözləyərkən özünüzü necə hiss edirsiniz?</div><div class="sms b">Yaxşı</div></div>
+  </div>
+</div>
+<div class="wrap" style="padding-top:0">
+  <h3>İnkişaf yolu</h3>
+  <p class="ld">Əvvəlcə iki əsas funksiya ilə başlayırıq, sonra mərhələ-mərhələ genişləndiririk.</p>
+  <ol class="road">
+    <li style="--c:#38bdf8"><h4>Əsas MVP</h4><p>Rəqəmsal qeydiyyat və ağıllı növbə.</p></li>
+    <li style="--c:#a78bfa"><h4>AI pasiyent köməkçisi</h4><p>Pasiyentin öz bildirdiyi şikayətlərdən həkim üçün xülasə.</p></li>
+    <li style="--c:#34d399"><h4>Rəqəmsal tibbi yol</h4><p>Görüşlər, xatırlatmalar və müayinədən sonrakı izləmə.</p></li>
+    <li style="--c:#fb923c"><h4>Klinika analitikası</h4><p>Gözləmə və yüklənmə üzrə statistik göstəricilər.</p></li>
+    <li style="--c:#f472b6"><h4>Xəstəxana inteqrasiyası</h4><p>Mövcud xəstəxana sistemləri ilə əlaqə.</p></li>
+  </ol>
+</div>
+<div class="wrap" style="padding-top:0">
+  <h3>Tez-tez verilən suallar</h3>
+  <details><summary>EmoDoc həkimi əvəz edirmi?</summary><p>Xeyr. Süni intellekt yalnız qərara dəstək olur. Növbə və müalicə qərarını həmişə tibb işçisi verir.</p></details>
+  <details><summary>İşləyən proqram varmı?</summary><p>Hələ yox. Hazırda konsept və prototipdən əvvəlki mərhələdəyik. Funksiyalar mərhələ-mərhələ hazırlanacaq.</p></details>
+  <details><summary>Pasiyent məlumatları necə qorunacaq?</summary><p>Məlumat təhlükəsizliyi əsas istiqamətlərimizdən biridir. Sistemin işlək versiyası hazırlanarkən bu mövzu ətraflı planlanacaq.</p></details>
+  <details><summary>Yaşlılar və görmə qüsurlular üçün nə nəzərdə tutulur?</summary><p>Yaza bilməyənlər üçün səsli, görmə qüsuru olanlar üçün isə uyğunlaşdırılmış qeydiyyat imkanları planlaşdırılır.</p></details>
+  <details><summary>Pilot klinika kimi əməkdaşlıq edə bilərəmmi?</summary><p>Bəli, açıqıq. Aşağıdakı ünvana yazın.</p></details>
+</div>
+<footer id="contact"><div class="wrap" style="padding-top:40px;padding-bottom:48px">
+  <h3 style="font-size:1.6rem">Əlaqə</h3>
+  <p>Rail Tahirli, EmoDoc qurucusu<br>Instagram: Rail Tahirli<br>Gmail: <a href="mailto:Railtahirli.offical@gmail.com">Railtahirli.offical@gmail.com</a></p>
+  <p>Bu səhifə EmoDoc konseptinin təqdimatıdır. Göstərilən funksiyalar hələ işləyən proqram təminatı deyil, mərhələli inkişaf planıdır.</p>
+</div></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),G=[],root=document.documentElement;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const M=[
+{n:"Rəqəmsal qeydiyyat",e:"🧾",c:"#38bdf8",t:"MVP, 1-ci mərhələ",d:"Pasiyent klinikadakı robotla danışaraq qeydiyyatdan keçir. Telefonda qeydiyyat tələb olunmur."},
+{n:"Ağıllı növbə",e:"⏱️",c:"#34d399",t:"MVP, 1-ci mərhələ",d:"Növbə həkim otağının ekranında görünür, pasiyentə SMS gəlir. Növbə qərarını tibb işçisi verir."},
+{n:"AI pasiyent xülasəsi",e:"🧠",c:"#a78bfa",t:"MVP, 2-ci mərhələ",d:"Pasiyentin öz şikayətlərindən həkim üçün qısa xülasə hazırlanır. Qərar həkimindir."},
+{n:"Həkim paneli",e:"🩺",c:"#fb923c",t:"Konsept",d:"Növbə və pasiyent xülasələri həkim üçün bir ekranda toplanır."},
+{n:"Pasiyent tarixi",e:"📁",c:"#f472b6",t:"Gələcək istiqamət",d:"Təhlillər, ziyarət olunan xəstəxanalar, dərmanlar və keçmiş müayinələr şəxsi kabinetdə saxlanır."}];
+const S=[
+{id:"about",n:"EmoDoc",h:"EmoDoc nədir?",l:"EmoDoc klinikada qeydiyyatı və növbəni rəqəmsallaşdıran, süni intellektlə dəstəklənən səhiyyə platformasıdır. Məqsəd pasiyentin gözləməsini rahatlaşdırmaq, tibb işçisinin işini sürətləndirməkdir.",
+ k:[["Nə edir?","Pasiyentin qeydiyyatını, növbəni və həkim üçün qısa xülasəni bir sistemdə toplayır."],["Kimlər üçün?","Pasiyentlər, tibb bacıları, həkimlər və klinika rəhbərləri üçün."],["AI-nin rolu","Süni intellekt qərara dəstək olur, həkimi əvəz etmir. Tibbi qərarı həmişə tibb işçisi verir."],["Pasiyentin hissi","Gözləyərkən pasiyentin telefonuna “özünüzü necə hiss edirsiniz?” mesajı göndərilməsi (yaxşı, orta, pis) nəzərdə tutulur."]]},
+{id:"problem",n:"Problem",h:"Problem nədir?",l:"Klinikada gözləmək yorucu və qeyri-müəyyən ola bilər. Bu problemləri klinika işçiləri və pasiyentlərlə müsahibələr vasitəsilə yoxlamağı planlaşdırırıq.",
+ k:[["Uzun növbələr","Pasiyentlər növbəni və nə qədər gözləyəcəklərini dəqiq bilmirlər."],["Qeydiyyat çətinliyi","Telefonla və ya kağızla qeydiyyat vaxt aparır və səhv ehtimalı yaradır."],["Narahat gözləmə","Xəstə insan gözləyərkən daha da narahat ola bilər, vəziyyətinin dəyişdiyini isə bildirə bilmir."],["Əlçatanlıq","Yaşlılar, yaza bilməyənlər və görmə qüsurlular üçün mövcud proseslər çətin ola bilər."]]},
+{id:"solution",n:"Həll",h:"EmoDoc necə həll edir?",l:"Qeydiyyat robotla başlayır, tibb işçisi yoxlayır, növbə ekranda görünür, pasiyentə SMS gəlir.",
+ k:[["🤖 Robot","Səsli suallarla qeydiyyat: niyə gəlib, harası ağrıyır, hansı həkim, özünü necə hiss edir."],["👩‍⚕️ Tibb bacısı","Xülasəni yoxlayır, qəbul edir və pasiyenti növbəyə qoyur."],["📺 Növbə ekranı","Həkim otağının qarşısındakı ekranda növbə göstərilir."],["📱 SMS","Pasiyent növbə vəziyyəti barədə telefonuna mesaj alır."]]},
+{id:"progress",n:"Bu günə qədər",h:"Bu günə qədər nə etmişik?",l:"Konseptdən komandaya və prototipə doğru addım-addım irəliləyirik.",
+ k:[["Konsept","Əsas funksiyaları və MVP planını müəyyən etdik: əvvəl qeydiyyat və ağıllı növbə, sonra AI xülasə."],["Təqdimat","10 slaydlıq təqdimat hazırladıq."],["Müraciətlər","INNONATION Ideaton-a qeydiyyatdan keçdik və “Startap Məktəbi”nə komanda kimi müraciət etdik."],["Startap Məktəbi","Qəbul olunduq. Təlimlər 18 dekabr 2026 – 16 yanvar 2027 arası gedir, ilk dərsdə iştirak etdik."],["Növbəti addım","Həkimlər, tibb bacıları, qeydiyyatçılar, klinika rəhbərləri və pasiyentlərlə 10 müsahibə. Sonra klinik və biznes yoxlaması, məlumat təhlükəsizliyi, bazar araşdırması və prototip."]]},
+{id:"founder",n:"Qurucu",h:"Qurucu: Rail Tahirli",l:"EmoDoc layihəsinin qurucusu və rəhbəri.",
+ k:[["Layihə rəhbəri","İdeyanı, komandanı və inkişaf planını idarə edir."],["Komanda","Komanda genişlənir. Tibbi məsləhətçi də axtarırıq."],["Əməkdaşlıq","Pilot klinika, həkim, tibbi məsləhətçi və mentorlarla əməkdaşlığa açığıq. Yazın."]],
+ x:'<a class="btn" href="mailto:Railtahirli.offical@gmail.com">Gmail: Railtahirli.offical@gmail.com</a><span class="btn o">Instagram: Rail Tahirli</span>'}];
+const acc=["#38bdf8","#38bdf8","#f87171","#34d399","#a78bfa","#f472b6"];
+let idx=0,cur=0,tgt=0,act=0,mx=0,my=0,narrow=false;
+const hero=document.querySelector(".hero");let last=hero;
+S.forEach(s=>{const el=document.createElement("section");el.className="sec";el.id=s.id;el.dataset.n=s.n;
+ el.innerHTML=`<div class="card"><h2 class="pop">${s.h}</h2><p class="lead pop">${s.l}</p><div class="chips pop">${s.k.map(c=>`<button class="chip" aria-pressed="false">${c[0]}</button>`).join("")}</div><div class="info" aria-live="polite"><b>Seçin</b><p>Bir mövzuya və ya 3D obyektə toxunun.</p></div>${s.x?`<div class="pop">${s.x}</div>`:""}</div>`;
+ last.after(el);last=el;
+ const cs=[...el.querySelectorAll(".chip")],info=el.querySelector(".info");el._sel=-1;
+ cs.forEach((b,i)=>b.onclick=()=>{el._sel=i;cs.forEach((x,j)=>x.setAttribute("aria-pressed",j===i));
+  info.innerHTML=`<b>${s.k[i][0]}</b><p>${s.k[i][1]}</p>`;info.classList.remove("go");void info.offsetWidth;info.classList.add("go");
+  const g=G[secs.indexOf(el)];if(g){g.userData.sel=i;g.userData.pulse=1}});
+ el._next=()=>cs[(el._sel+1)%cs.length].click()});
+const secs=[hero,...S.map(s=>$(s.id))];
+secs.forEach((s,i)=>{const b=document.createElement("button");b.setAttribute("aria-label",s.dataset.n);b.title=s.dataset.n;b.onclick=()=>s.scrollIntoView({behavior:reduce?"auto":"smooth"});$("sd").appendChild(b)});
+M.forEach((m,i)=>{const b=document.createElement("button");b.setAttribute("aria-label",m.n);b.onclick=()=>go(i-idx);$("dots").appendChild(b)});
+function go(s){tgt=Math.round(tgt)+s}
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);
+addEventListener("keydown",e=>{if(act===0){if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)}});
+function ui(){const m=M[idx],p=document.querySelector(".panel");p.classList.remove("sw");void p.offsetWidth;p.classList.add("sw");
+ if(act===0)root.style.setProperty("--a",m.c);
+ $("tag").textContent=m.t;$("mn").textContent=m.n;$("md").textContent=m.d;
+ [...$("dots").children].forEach((b,i)=>b.setAttribute("aria-current",i===idx))}
+function setAct(a){act=a;document.body.classList.toggle("off",a<0);document.body.classList.toggle("h0",a===0);
+ secs.forEach((s,i)=>s.classList.toggle("in",i===a));
+ if(a>=0)root.style.setProperty("--a",a===0?M[idx].c:acc[a]);
+ [...$("sd").children].forEach((b,i)=>b.setAttribute("aria-current",i===a))}
+ui();setAct(0);
+
+try{
+const wrap=$("stage"),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
+const ren=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ren.setPixelRatio(Math.min(devicePixelRatio,2));wrap.appendChild(ren.domElement);
+const cv=ren.domElement;
+scene.add(new THREE.AmbientLight(0xffffff,.22));
+const envS=new THREE.Scene();envS.background=new THREE.Color(0x050b12);
+function sb(w,h,x,y,z,c,i){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);envS.add(m)}
+sb(14,3,0,8,0,0xffffff,2.2);sb(3,12,-9,0,2,0xbfe6ff,1.8);sb(3,12,9,0,2,0xffd8b0,1.5);sb(10,2,0,-3,9,0x38bdf8,1.6);sb(10,6,0,2,-10,0xffffff,.9);
+scene.environment=new THREE.PMREMGenerator(ren).fromScene(envS,.03).texture;
+const key=new THREE.PointLight(0x38bdf8,2.4,60);key.position.set(0,5,7);scene.add(key);
+const rim=new THREE.PointLight(0xffffff,1.1,60);rim.position.set(-7,2,-4);scene.add(rim);
+const rim2=new THREE.PointLight(0xffffff,.8,60);rim2.position.set(7,2,-4);scene.add(rim2);
+const std=(c,m,r,e)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e===undefined?0x000000:e,emissiveIntensity:.3});
+const bas=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:o<1,opacity:o});
+
+function emblem(c,mood){const g=new THREE.Group(),sh=new THREE.Shape(),a=.5,L=1.6;
+ [[-a,-L],[a,-L],[a,-a],[L,-a],[L,a],[a,a],[a,L],[-a,L],[-a,a],[-L,a],[-L,-a],[-a,-a]].forEach((q,i)=>i?sh.lineTo(q[0],q[1]):sh.moveTo(q[0],q[1]));
+ const geo=new THREE.ExtrudeGeometry(sh,{depth:.5,bevelEnabled:true,bevelThickness:.2,bevelSize:.2,bevelSegments:6});geo.center();
+ g.add(new THREE.Mesh(geo,std(new THREE.Color(c),.3,.18,new THREE.Color(c))));
+ const dk=std(0x08121c,.2,.4);
+ [-.28,.28].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.1,16,12),dk);e.position.set(x,.2,.46);e.scale.z=.5;g.add(e)});
+ const mo=new THREE.Mesh(new THREE.TorusGeometry(.3,.06,12,24,Math.PI),dk);mo.position.z=.46;
+ if(mood>0){mo.rotation.z=Math.PI;mo.position.y=-.02}else mo.position.y=-.3;
+ g.add(mo);return g}
+function deck(g){const d=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,.16,64),std(0x0b1522,.85,.3));d.position.y=-2.1;g.add(d);
+ const r=new THREE.Mesh(new THREE.TorusGeometry(2.35,.035,12,96),bas(0xffffff,.5));r.rotation.x=Math.PI/2;r.position.y=-2;g.add(r)}
+function mk(k,fn){const g=new THREE.Group();g.userData={s:0,pulse:0,sel:-1};fn(g);scene.add(g);g.visible=false;G[k]=g}
+function label(m){const c=document.createElement("canvas");c.width=512;c.height=1024;const g=c.getContext("2d");
+ const gr=g.createLinearGradient(0,0,0,1024);gr.addColorStop(0,m.c);gr.addColorStop(1,"#08121c");g.fillStyle=gr;g.fillRect(0,0,512,1024);
+ g.fillStyle="rgba(255,255,255,.09)";g.fillRect(70,0,60,1024);
+ g.textAlign="center";g.fillStyle="rgba(255,255,255,.14)";g.beginPath();g.arc(256,380,185,0,7);g.fill();
+ g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=5;g.beginPath();g.moveTo(0,845);g.lineTo(150,845);g.lineTo(190,790);g.lineTo(235,890);g.lineTo(275,805);g.lineTo(310,845);g.lineTo(512,845);g.stroke();
+ g.fillStyle="#fff";g.font="800 46px sans-serif";g.fillText("EmoDoc",256,120);
+ g.font="190px sans-serif";g.fillText(m.e,256,445);
+ g.font="700 54px sans-serif";const w=m.n.split(" ");let y=690;
+ (w.length>2?[w.slice(0,2).join(" "),w.slice(2).join(" ")]:w).forEach(l=>{g.fillText(l,256,y);y+=66});
+ g.font="500 30px sans-serif";g.fillStyle="rgba(255,255,255,.8)";g.fillText(m.t,256,930);
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+function emo(e,c){const k=document.createElement("canvas");k.width=k.height=128;const x=k.getContext("2d");x.fillStyle=c+"66";x.beginPath();x.arc(64,64,60,0,7);x.fill();x.font="72px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(e,64,70);
+ return new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),transparent:true}))}
+function coinTex(){const k=document.createElement("canvas");k.width=k.height=512;const x=k.getContext("2d");
+ const gr=x.createRadialGradient(256,200,40,256,256,256);gr.addColorStop(0,"#f472b6");gr.addColorStop(1,"#312e81");x.fillStyle=gr;x.fillRect(0,0,512,512);
+ x.strokeStyle="rgba(255,255,255,.5)";x.lineWidth=8;x.beginPath();x.arc(256,256,232,0,7);x.stroke();
+ x.fillStyle="#fff";x.textAlign="center";x.font="800 190px sans-serif";x.fillText("RT",256,300);
+ x.font="600 44px sans-serif";x.fillText("Rail Tahirli",256,370);x.font="500 34px sans-serif";x.fillStyle="rgba(255,255,255,.8)";x.fillText("EmoDoc qurucusu",256,425);
+ return new THREE.CanvasTexture(k)}
+
+const N=M.length;let items,hr,hb,ht;
+mk(0,g=>{items=M.map(m=>{const it=new THREE.Group();
+ it.add(new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,3.5,48),std(0x101a2a,.9,.22)));
+ it.add(new THREE.Mesh(new THREE.CylinderGeometry(.915,.915,3.1,40,1,true,-.85,1.7),new THREE.MeshStandardMaterial({map:label(m),metalness:.25,roughness:.38})));
+ const lm=std(new THREE.Color(m.c),.95,.2),l1=new THREE.Mesh(new THREE.CylinderGeometry(.93,.93,.14,48),lm);l1.position.y=1.75;const l2=l1.clone();l2.position.y=-1.75;
+ it.add(l1,l2);g.add(it);return it});
+ const d=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.3,.16,64),std(0x0b1522,.85,.3));d.position.y=-2.35;g.add(d);
+ hr=new THREE.Mesh(new THREE.TorusGeometry(2.15,.035,12,96),bas(0x38bdf8,1));hr.rotation.x=Math.PI/2;hr.position.y=-2.25;g.add(hr);
+ hb=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2,5.2,48,1,true),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));hb.position.y=.3;g.add(hb);
+ ht=new THREE.Mesh(new THREE.TorusGeometry(1.3,.03,12,80),bas(0x38bdf8,1));ht.rotation.x=Math.PI/2;g.add(ht);
+ const hc=new THREE.Color();
+ g.userData.u=t=>{cur+=(tgt-cur)*.085;const R=narrow?4.4:6.2,st=Math.PI*2/N;
+  items.forEach((it,i)=>{let d=i-cur;d=(((d+N/2)%N)+N)%N-N/2;const a=d*st,f=Math.max(0,1-Math.abs(d));
+   it.position.set(Math.sin(a)*R,reduce?0:Math.sin(t*1.3+i*1.7)*.12,Math.cos(a)*R-R);it.scale.setScalar(1+.22*f);
+   it.rotation.y=-a*.6+(reduce?0:Math.sin(t*.8)*.18*f);it.rotation.z=reduce?0:Math.sin(t+i)*.045;it.rotation.x=.08});
+  const ni=((Math.round(cur)%N)+N)%N;if(ni!==idx){idx=ni;ui();if(act===0)root.style.setProperty("--a",M[idx].c)}
+  hc.set(M[idx].c);[hr,hb,ht].forEach(o=>o.material.color.lerp(hc,.08));ht.position.y=2.9+(reduce?0:Math.sin(t*2)*.05)}});
+
+mk(1,g=>{const e=emblem("#38bdf8",1);e.scale.setScalar(.85);g.add(e);deck(g);
+ const orb=new THREE.Group();g.add(orb);
+ M.forEach((m,i)=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.2,24,16),std(new THREE.Color(m.c),.5,.2,new THREE.Color(m.c)));s.userData.a=i/N*6.283;orb.add(s)});
+ const rr=new THREE.Mesh(new THREE.TorusGeometry(2.6,.02,8,96),bas(0x38bdf8,.5));rr.rotation.x=1.2;g.add(rr);
+ g.userData.u=t=>{e.rotation.y=Math.sin(t*.7)*.5+mx*.8;e.rotation.x=my*.4;e.position.y=Math.sin(t*1.5)*.1;
+  orb.children.forEach(s=>{const a=s.userData.a+t*.5;s.position.set(Math.cos(a)*2.6,Math.sin(a)*2.6*Math.cos(1.2),Math.sin(a)*2.6*Math.sin(1.2))})}});
+
+mk(2,g=>{const e=emblem("#f87171",-1);e.scale.setScalar(.8);g.add(e);deck(g);
+ const hd=new THREE.SphereGeometry(.17,16,12),bd=new THREE.CylinderGeometry(.14,.21,.6,16),pm=std(0x7d90a0,.3,.5),ppl=[];
+ for(let i=0;i<12;i++){const p=new THREE.Group(),h=new THREE.Mesh(hd,pm),b=new THREE.Mesh(bd,pm);h.position.y=.43;p.add(h,b);p.position.set(-2+i*.36,-1.72,1.3-i*.1);g.add(p);ppl.push(p)}
+ const ck=new THREE.Group(),cr=new THREE.Mesh(new THREE.TorusGeometry(.6,.07,12,48),std(0xf87171,.6,.3,0xf87171)),hh=new THREE.BoxGeometry(.06,.4,.06),h1=new THREE.Mesh(hh,pm),h2=new THREE.Mesh(hh,pm);
+ h1.geometry=hh;h1.position.y=.2;h2.scale.y=.7;h2.position.y=.14;const p1=new THREE.Group(),p2=new THREE.Group();p1.add(h1);p2.add(h2);ck.add(cr,p1,p2);ck.position.set(2.5,1.7,-.5);g.add(ck);
+ g.userData.u=t=>{e.rotation.z=Math.sin(t*7)*.04;e.rotation.y=Math.sin(t*.5)*.3+mx*.6;e.position.y=Math.sin(t*1.2)*.06;
+  ppl.forEach((p,i)=>{p.position.y=-1.72+Math.abs(Math.sin(t*2+i))*.05;p.rotation.z=Math.sin(t*1.5+i)*.06});
+  p1.rotation.z=-t*3;p2.rotation.z=-t*.25;ck.rotation.y=Math.sin(t)*.3}});
+
+mk(3,g=>{const e=emblem("#34d399",1);e.scale.setScalar(.8);g.add(e);deck(g);
+ const sp=[["🤖","#38bdf8"],["👩‍⚕️","#a78bfa"],["📺","#fb923c"],["📱","#f472b6"]].map(x=>{const s=emo(x[0],x[1]);g.add(s);return s});
+ const rr=new THREE.Mesh(new THREE.TorusGeometry(2.7,.02,8,96),bas(0x34d399,.5));rr.rotation.x=Math.PI/2;g.add(rr);
+ g.userData.u=t=>{e.rotation.y=Math.sin(t*.7)*.4+mx*.7;e.position.y=Math.sin(t*1.5)*.1;
+  sp.forEach((s,i)=>{const a=i*1.5708+t*.45;s.position.set(Math.cos(a)*2.7,Math.sin(t*1.2+i)*.15,Math.sin(a)*2.7);const k=(i===g.userData.sel?1.9:1.2);s.scale.setScalar(s.scale.x+(k-s.scale.x)*.15)})}});
+
+mk(4,g=>{const cs=["#38bdf8","#34d399","#fb923c","#a78bfa","#f472b6"];
+ const bl=cs.map((c,i)=>{const h=.8+i*.62,b=new THREE.Mesh(new THREE.BoxGeometry(.9,h,.9),std(new THREE.Color(c),.5,.25,new THREE.Color(c)));b.position.set(-2+i,-2+h/2,0);g.add(b);return b});
+ const e=emblem("#a78bfa",1);e.scale.setScalar(.4);g.add(e);
+ g.userData.u=t=>{bl.forEach((b,i)=>{const on=i===g.userData.sel;b.material.emissiveIntensity=on?1:.25;b.scale.x=b.scale.z=on?1.14:1});
+  e.position.set(2,2.15+(reduce?0:Math.sin(t*3)*.12),0);e.rotation.y=Math.sin(t)*.6}});
+
+mk(5,g=>{const coin=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,.28,64),std(0xd4a5ff,.95,.22));b.rotation.x=Math.PI/2;
+ const f=new THREE.Mesh(new THREE.CircleGeometry(1.6,64),new THREE.MeshStandardMaterial({map:coinTex(),metalness:.3,roughness:.35}));f.position.z=.15;
+ coin.add(b,f);g.add(coin);const e=emblem("#f472b6",1);e.scale.setScalar(.3);g.add(e);
+ g.userData.u=t=>{coin.rotation.y=Math.sin(t*.6)*.7+mx*.8;coin.rotation.x=my*.4;coin.position.y=Math.sin(t*1.4)*.12;
+  e.position.set(Math.cos(t*.8)*2.3,1.6+Math.sin(t*1.6)*.2,Math.sin(t*.8)*1.2);e.rotation.y=t}});
+
+const pg=new THREE.BufferGeometry(),pa=[];for(let i=0;i<160;i++)pa.push((Math.random()-.5)*16,(Math.random()-.5)*8,-Math.random()*10);
+pg.setAttribute("position",new THREE.Float32BufferAttribute(pa,3));
+const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffffff,size:.05,transparent:true,opacity:.55}));scene.add(pts);
+
+function size(){const W=wrap.clientWidth,H=wrap.clientHeight;ren.setSize(W,H);cam.aspect=W/H;narrow=W/H<.85;
+ cam.fov=narrow?58:40;cam.position.set(0,.4,narrow?11:10);cam.lookAt(0,-.2,-2);cam.updateProjectionMatrix()}
+size();addEventListener("resize",size);
+addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+
+let down=false,x0=0,b0=0,mv=0;
+cv.addEventListener("pointerdown",e=>{down=true;x0=e.clientX;b0=tgt;mv=0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-x0;mv=Math.max(mv,Math.abs(dx));if(act===0)tgt=b0-dx/170});
+const up=()=>{if(!down)return;down=false;if(act===0)tgt=Math.round(tgt);else if(act>0&&mv<8)secs[act]._next()};
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+
+const tc=new THREE.Color();
+function frame(now){const t=now/1000;
+ let a=-1;secs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<=innerHeight*.5&&r.bottom>innerHeight*.5)a=i});
+ if(a!==act)setAct(a);
+ const vh=2*10*Math.tan(cam.fov*Math.PI/360),vw=vh*cam.aspect;
+ const an=narrow?{x:0,y:vh*.24,s:.62}:{x:-vw*.26,y:0,s:Math.min(1,vw/13)},hs=narrow?.8:.72;
+ G.forEach((g,k)=>{const u=g.userData;u.s+=((k===act?1:0)-u.s)*.1;g.visible=u.s>.01;if(!g.visible)return;
+  u.pulse*=.9;const p=1+.15*u.pulse,s=Math.max(u.s,.001);
+  if(k){g.position.set(an.x,an.y,0);g.scale.setScalar(an.s*s*p)}else{g.position.set(0,-.05,0);g.scale.setScalar(hs*s)}
+  u.u(t)});
+ tc.set(act<0?acc[5]:act===0?M[idx].c:acc[act]);key.color.lerp(tc,.08);
+ if(!reduce){cam.position.x+=(mx*1.2-cam.position.x)*.05;cam.position.y+=(.4-my*.8-cam.position.y)*.05;cam.lookAt(0,-.2,-2);pts.rotation.y=Math.sin(t*.1)*.06}
+ $("prog").style.transform="scaleX("+(scrollY/Math.max(1,root.scrollHeight-innerHeight))+")";
+ ren.render(scene,cam);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}catch(err){console.error(err)}
+</script>
+</body>
+</html>
